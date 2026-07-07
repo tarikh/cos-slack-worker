@@ -1,0 +1,33 @@
+# /etc/systemd/system/cos-slack-worker.service
+# Replace YOURUSER before installing (sed -i 's/YOURUSER/you/g' *.service).
+[Unit]
+Description=cos-slack-worker - always-on Slack worker for your CoS brain
+After=network-online.target
+Wants=network-online.target
+# Restart-storm protection: 5 crashes inside 10 min -> systemd gives up
+# and fires the OnFailure notifier (the one failure mode that would
+# otherwise be silent).
+StartLimitIntervalSec=600
+StartLimitBurst=5
+OnFailure=cos-slack-worker-notify.service
+
+[Service]
+Type=simple
+User=YOURUSER
+WorkingDirectory=/home/YOURUSER/cos-slack-worker
+EnvironmentFile=/home/YOURUSER/.cos-slack-worker.env
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=10
+# Adjust to your box; the worker idles ~50MB, peaks ~250MB under a turn.
+MemoryMax=1536M
+# Light hardening
+NoNewPrivileges=true
+PrivateTmp=true
+# Logs -> journald: journalctl -u cos-slack-worker -f
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cos-slack-worker
+
+[Install]
+WantedBy=multi-user.target

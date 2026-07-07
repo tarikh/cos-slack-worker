@@ -1,0 +1,14 @@
+# /etc/systemd/system/cos-slack-worker-notify.service
+# Fired by cos-slack-worker.service OnFailure= (i.e. after restart-storm
+# exhaustion). Posts a visible warning to your channel so a dead worker is
+# never silent. Replace YOURUSER before installing.
+[Unit]
+Description=Notify the CoS channel that cos-slack-worker died
+
+[Service]
+Type=oneshot
+EnvironmentFile=/home/YOURUSER/.cos-slack-worker.env
+ExecStart=/bin/bash -c 'curl -s -X POST https://slack.com/api/chat.postMessage \
+  -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
+  -H "Content-type: application/json; charset=utf-8" \
+  --data "{\"channel\":\"$CHANNEL_ID\",\"text\":\"⚠ cos-slack-worker is DOWN (systemd gave up restarting). ssh in \\u2192 journalctl -u cos-slack-worker -n 100\"}"'

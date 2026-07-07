@@ -1,0 +1,31 @@
+# Paste this at api.slack.com/apps → Create New App → "From a manifest".
+# Rename the app/bot to taste — the worker doesn't care what it's called.
+# groups:history + message.groups matter: without them the bot is deaf in a
+# PRIVATE channel (channels:* covers public channels only).
+display_information:
+  name: CoS
+  description: Your AI chief of staff, always on.
+  background_color: "#1a1a2e"
+features:
+  bot_user:
+    display_name: cos
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read
+      - channels:history
+      - groups:history
+      - chat:write
+      - reactions:write
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention
+      - message.channels
+      - message.groups
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false
